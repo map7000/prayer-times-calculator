@@ -9,6 +9,7 @@ A high-performance Rust implementation of the Prayer Times Calculator with REST 
 - Qibla Direction: True-north and magnetic-compass bearings to the Kaaba, distance, and cardinal direction
 - Magnetic Declination: NOAA World Magnetic Model (WMM2020/WMM2025, coefficients bundled)
 - REST API: Fast, async HTTP API built with Axum
+- Static UI hosting: Optionally serves a prebuilt single-page app from `STATIC_DIR`
 - Date Range Support: Query prayer times for a single date or a range of dates
 - Library Usage: Can be used as a Rust crate in other projects
 - High Latitude Adjustments: Proper handling of extreme latitudes
@@ -54,6 +55,10 @@ src/
 | `GET /api/prayer-times` | Prayer times for a date (`lat`, `lng`, `method`, `timezone`, `date`, `school`) |
 | `GET /api/prayer-times/range` | Prayer times over a date range (JSON body) |
 | `GET /api/qibla` | Qibla direction from coordinates |
+
+Any path that is not an API route is served from `STATIC_DIR` (default `static`),
+with `index.html` as the fallback. This lets the same service host the
+`prayer-times-web-ui` build without a separate web server.
 
 ### `GET /api/qibla`
 

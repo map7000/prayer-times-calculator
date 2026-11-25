@@ -1,5 +1,8 @@
 use axum::Router;
-use tower_http::cors::{Any, CorsLayer};
+use tower_http::{
+    cors::{Any, CorsLayer},
+    services::{ServeDir, ServeFile},
+};
 use tracing_subscriber::EnvFilter;
 
 mod api;
@@ -22,8 +25,16 @@ async fn main() {
         .allow_methods(Any)
         .allow_headers(Any);
 
+    // Optionally serve the built web UI from the same origin as the API.
+    // Anything that isn't an API route falls back to index.html so the SPA
+    // can be served without an extra web server.
+    let static_dir = std::env::var("STATIC_DIR").unwrap_or_else(|_| "static".to_string());
+    let index_file = format!("{static_dir}/index.html");
+    let static_files = ServeDir::new(&static_dir).not_found_service(ServeFile::new(index_file));
+
     let app = Router::new()
         .merge(api::routes::router())
+        .fallback_service(static_files)
         .layer(cors)
         .with_state(state);
 
