@@ -8,6 +8,8 @@ pub struct PrayerQueryParams {
     pub date: Option<NaiveDate>,
     pub method: Option<String>,
     pub timezone: Option<f64>,
+    /// Asr juristic school: 0 = Shafi (default), 1 = Hanafi.
+    pub school: Option<u8>,
 }
 
 #[derive(Deserialize, Debug)]
@@ -18,6 +20,8 @@ pub struct RangeRequest {
     pub end_date: NaiveDate,
     pub method: Option<String>,
     pub timezone: Option<f64>,
+    /// Asr juristic school: 0 = Shafi (default), 1 = Hanafi.
+    pub school: Option<u8>,
 }
 
 #[derive(Deserialize, Debug)]

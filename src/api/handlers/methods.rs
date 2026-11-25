@@ -134,11 +134,17 @@ pub async fn get_methods() -> impl IntoResponse {
                 "display_name": "Jordan",
                 "description": "General Ifta' Department of Jordan",
                 "params": { "fajr": 18.0, "isha": 18.0, "maghrib": "5 minutes", "midnight": "Standard" }
+            },
+            {
+                "name": "moonsighting",
+                "display_name": "Moonsighting Committee Worldwide",
+                "description": "Moonsighting Committee method (Fajr/Isha 18°, Maghrib +3 minutes)",
+                "params": { "fajr": 18.0, "isha": 18.0, "maghrib": "3 minutes", "midnight": "Standard" }
             }
         ],
         "default": "isna",
         "categories": {
-            "north_america": ["isna"],
+            "north_america": ["isna", "moonsighting"],
             "europe": ["mwl", "france"],
             "middle_east": ["makkah", "gulf", "kuwait", "qatar", "dubai", "jordan"],
             "asia": ["karachi", "singapore", "jakim", "kemenag"],

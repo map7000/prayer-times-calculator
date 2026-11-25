@@ -49,6 +49,7 @@ Query Parameters:
 - date (optional): Date in YYYY-MM-DD format (defaults to today)
 - method (optional): Calculation method name (defaults to "MWL")
 - timezone (optional): Timezone offset in hours (defaults to 0)
+- school (optional): Asr juristic school, 0 = Shafi (default), 1 = Hanafi
 
 Example Request:
 ```
@@ -92,6 +93,7 @@ Query Parameters:
 - end_date (required): End date (YYYY-MM-DD)
 - method (optional): Calculation method
 - timezone (optional): Timezone offset
+- school (optional): Asr juristic school, 0 = Shafi (default), 1 = Hanafi
 
 Example Request:
 ```

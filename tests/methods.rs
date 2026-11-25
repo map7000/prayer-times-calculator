@@ -117,6 +117,15 @@ fn spot_check_angle_values_of_remaining_presets() {
 }
 
 #[test]
+fn moonsighting_preset_values() {
+    let p = methods::moonsighting();
+    assert_eq!(p.fajr, AngleOrMinutes::Angle(18.0));
+    assert_eq!(p.isha, AngleOrMinutes::Angle(18.0));
+    assert_eq!(p.maghrib, AngleOrMinutes::Minutes(3.0));
+    assert_eq!(p.midnight, MidnightMode::Standard);
+}
+
+#[test]
 fn presets_module_reexports_methods() {
     // `presets` is a re-export of `methods` — same values for a sample method
     assert_eq!(presets::makkah(), methods::makkah());
@@ -126,8 +135,8 @@ type PresetEntry = (&'static str, fn() -> Params);
 
 #[test]
 fn all_presets_calculate_for_a_temperate_case() {
-    // London in mid-April: no polar degeneracy for any of the 22 methods.
-    let presets_list: [PresetEntry; 22] = [
+    // London in mid-April: no polar degeneracy for any of the 23 methods.
+    let presets_list: [PresetEntry; 23] = [
         ("mwl", methods::mwl),
         ("isna", methods::isna),
         ("egypt", methods::egypt),
@@ -150,6 +159,7 @@ fn all_presets_calculate_for_a_temperate_case() {
         ("morocco", methods::morocco),
         ("portugal", methods::portugal),
         ("jordan", methods::jordan),
+        ("moonsighting", methods::moonsighting),
     ];
 
     for (name, params_fn) in presets_list {

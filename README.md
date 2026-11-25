@@ -5,7 +5,7 @@ A high-performance Rust implementation of the Prayer Times Calculator with REST 
 ## Features
 
 - Accurate Prayer Times: Calculates Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha, Imsak, Sunset, and Midnight times
-- Multiple Calculation Methods: Supports 22+ regional and organizational methods (ISNA, MWL, Makkah, Karachi, etc.)
+- Multiple Calculation Methods: Supports 23 regional and organizational methods (ISNA, MWL, Makkah, Karachi, Moonsighting Committee, etc.)
 - Qibla Direction: True-north and magnetic-compass bearings to the Kaaba, distance, and cardinal direction
 - Magnetic Declination: NOAA World Magnetic Model (WMM2020/WMM2025, coefficients bundled)
 - REST API: Fast, async HTTP API built with Axum
@@ -20,7 +20,7 @@ src/
 ├── lib.rs               # Library exports
 ├── calculator.rs        # Core prayer calculation engine
 ├── models.rs            # Data models (Params, Settings, TimeOffsets)
-├── methods.rs           # Calculation method presets (22+ methods)
+├── methods.rs           # Calculation method presets (23 methods)
 ├── math.rs              # Mathematical utilities
 ├── formatter.rs         # Time formatting utilities
 ├── qibla.rs             # Qibla bearing, distance, cardinal direction
@@ -51,7 +51,7 @@ src/
 | --- | --- |
 | `GET /health` | Service health check |
 | `GET /api/methods` | Available calculation methods |
-| `GET /api/prayer-times` | Prayer times for a date (`lat`, `lng`, `method`, `timezone`, `date`) |
+| `GET /api/prayer-times` | Prayer times for a date (`lat`, `lng`, `method`, `timezone`, `date`, `school`) |
 | `GET /api/prayer-times/range` | Prayer times over a date range (JSON body) |
 | `GET /api/qibla` | Qibla direction from coordinates |
 

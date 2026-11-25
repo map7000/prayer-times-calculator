@@ -187,3 +187,11 @@ pub fn jordan() -> Params {
         MidnightMode::Standard
     )
 }
+pub fn moonsighting() -> Params {
+    method!(
+        18.0,
+        AngleOrMinutes::Angle(18.0),
+        AngleOrMinutes::Minutes(3.0),
+        MidnightMode::Standard
+    )
+}

@@ -12,6 +12,7 @@ pub struct ApiErrorBody {
     pub details: Option<String>,
 }
 
+#[derive(Debug)]
 pub enum AppError {
     BadRequest(String),
     InvalidDate(String, String),

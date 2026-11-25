@@ -32,7 +32,9 @@ async fn main() {
         .and_then(|p| p.parse().ok())
         .unwrap_or(3000);
 
-    let addr = std::net::SocketAddr::from(([127, 0, 0, 1], port));
+    // Bind to all interfaces so the service is reachable from other
+    // containers/pods (e.g. prayingtimes-timeskeeper) and not just localhost.
+    let addr = std::net::SocketAddr::from(([0, 0, 0, 0], port));
     tracing::info!("🕌 Prayer Times API starting on http://{}", addr);
 
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
