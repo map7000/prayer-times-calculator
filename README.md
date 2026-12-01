@@ -53,7 +53,7 @@ src/
 | `GET /health` | Service health check |
 | `GET /api/methods` | Available calculation methods |
 | `GET /api/prayer-times` | Prayer times for a date (`lat`, `lng`, `method`, `timezone`, `date`, `school`) |
-| `GET /api/prayer-times/range` | Prayer times over a date range (JSON body) |
+| `GET /api/prayer-times/range` | Prayer times over a date range (query params) |
 | `GET /api/qibla` | Qibla direction from coordinates |
 
 Any path that is not an API route is served from `STATIC_DIR` (default `static`),

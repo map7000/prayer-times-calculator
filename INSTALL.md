@@ -33,5 +33,5 @@ prayer-times-calculator = { git = "https://github.com/map7000/prayer-times-calcu
 Or
 ```
 [dependencies]
-prayer-times-calculator = "0.1.0"
+prayer-times-calculator = "0.1.1"
 ```
