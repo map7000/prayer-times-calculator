@@ -142,7 +142,7 @@ pub async fn get_methods() -> impl IntoResponse {
                 "params": { "fajr": 18.0, "isha": 18.0, "maghrib": "3 minutes", "midnight": "Standard" }
             }
         ],
-        "default": "isna",
+        "default": "mwl",
         "categories": {
             "north_america": ["isna", "moonsighting"],
             "europe": ["mwl", "france"],
@@ -157,4 +157,33 @@ pub async fn get_methods() -> impl IntoResponse {
     });
 
     Json(methods)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use axum::body::to_bytes;
+    use axum::response::IntoResponse;
+
+    #[tokio::test]
+    async fn exposes_every_calculation_method_and_the_real_default() {
+        let response = get_methods().await.into_response();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        let json: serde_json::Value = serde_json::from_slice(&body).unwrap();
+
+        let names: Vec<&str> = json["methods"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|method| method["name"].as_str().unwrap())
+            .collect();
+
+        for (name, _) in prayer_times_calculator::methods::ALL {
+            assert!(
+                names.contains(name),
+                "method `{name}` is missing from /api/methods"
+            );
+        }
+        assert_eq!(json["default"], "mwl");
+    }
 }

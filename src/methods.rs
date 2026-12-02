@@ -195,3 +195,32 @@ pub fn moonsighting() -> Params {
         MidnightMode::Standard
     )
 }
+
+/// Every preset supported by the calculator, keyed by the name accepted in the
+/// `method` query parameter. The API catalog is checked against this list so a
+/// new preset cannot be added without being exposed (or vice versa).
+pub const ALL: &[(&str, fn() -> Params)] = &[
+    ("mwl", mwl),
+    ("isna", isna),
+    ("egypt", egypt),
+    ("makkah", makkah),
+    ("karachi", karachi),
+    ("tehran", tehran),
+    ("jafari", jafari),
+    ("gulf", gulf),
+    ("kuwait", kuwait),
+    ("qatar", qatar),
+    ("singapore", singapore),
+    ("france", france),
+    ("turkey", turkey),
+    ("russia", russia),
+    ("dubai", dubai),
+    ("jakim", jakim),
+    ("tunisia", tunisia),
+    ("algeria", algeria),
+    ("kemenag", kemenag),
+    ("morocco", morocco),
+    ("portugal", portugal),
+    ("jordan", jordan),
+    ("moonsighting", moonsighting),
+];

@@ -122,9 +122,15 @@ impl CalcContext {
             isha: day_portion(times.isha),
             midnight: 0.0,
         };
+        let fajr = self.sun_angle_time(self.params.fajr.value(), t.fajr, true);
+        let imsak = if self.settings.imsak.is_minutes() {
+            fajr - self.settings.imsak.value() / 60.0
+        } else {
+            self.sun_angle_time(self.settings.imsak.value(), t.imsak, true)
+        };
         Times {
-            imsak: self.sun_angle_time(self.params.fajr.value(), t.imsak, true),
-            fajr: self.sun_angle_time(self.params.fajr.value(), t.fajr, true),
+            imsak,
+            fajr,
             sunrise: self.sun_angle_time(self.rise_set_angle(), t.sunrise, true),
             dhuhr: self.mid_day(t.dhuhr),
             asr: self.asr_time(self.asr_factor(), t.asr),
@@ -152,7 +158,10 @@ impl CalcContext {
             times = self.adjust_high_lats(times);
         }
         if self.params.fajr.is_minutes() {
-            times.imsak = times.fajr - self.params.fajr.value() / 60.0;
+            times.fajr = times.sunrise - self.params.fajr.value() / 60.0;
+        }
+        if self.settings.imsak.is_minutes() {
+            times.imsak = times.fajr - self.settings.imsak.value() / 60.0;
         }
         if self.params.maghrib.is_minutes() {
             times.maghrib = times.sunset + self.params.maghrib.value() / 60.0;

@@ -11,6 +11,11 @@ use crate::AppState;
 
 use prayer_times_calculator::formatter;
 
+/// Upper bound for a single range request. Keeps one request from occupying a
+/// worker for an unbounded amount of time and from allocating an unbounded
+/// response body.
+const MAX_RANGE_DAYS: i64 = 366;
+
 pub async fn get_prayer_times_range(
     State(_state): State<AppState>,
     Query(params): Query<RangeRequest>,
@@ -22,46 +27,69 @@ pub async fn get_prayer_times_range(
         ));
     }
 
-    let mut data = Vec::new();
-    let mut current = params.start_date;
-
-    while current <= params.end_date {
-        let day_params = PrayerQueryParams {
-            lat: params.lat,
-            lng: params.lng,
-            date: Some(current),
-            method: params.method.clone(),
-            timezone: params.timezone,
-            school: params.school,
-        };
-
-        let (times, _, _, _) = prayer_service::calculate_from_query(day_params, current)?;
-
-        data.push(RangeItem {
-            date: current.to_string(),
-            // ✅ FIX: Use the imported `formatter` directly
-            fajr: formatter::format_time(times.fajr, true),
-            sunrise: formatter::format_time(times.sunrise, true),
-            dhuhr: formatter::format_time(times.dhuhr, true),
-            asr: formatter::format_time(times.asr, true),
-            maghrib: formatter::format_time(times.maghrib, true),
-            isha: formatter::format_time(times.isha, true),
-        });
-
-        // Safely increment the date by 1 day
-        current = current.succ_opt().unwrap_or(current);
+    let span_days = (params.end_date - params.start_date).num_days();
+    if span_days > MAX_RANGE_DAYS {
+        return Err(AppError::BadRequest(format!(
+            "Date range must not exceed {MAX_RANGE_DAYS} days"
+        )));
     }
 
-    Ok(Json(RangeResponse {
-        status: "success".into(),
-        data,
-        request: RequestMeta {
-            date: format!("{} to {}", params.start_date, params.end_date),
-            coordinates: (params.lat, params.lng),
-            method: params.method,
-            timezone: params.timezone,
-        },
-    }))
+    let start_date = params.start_date;
+    let end_date = params.end_date;
+    let lat = params.lat;
+    let lng = params.lng;
+    let method = params.method;
+    let timezone = params.timezone;
+    let school = params.school;
+
+    // Prayer-time calculation is CPU bound; keep it off the async runtime.
+    let response = tokio::task::spawn_blocking(move || {
+        let mut data = Vec::with_capacity(span_days as usize + 1);
+        let mut current = start_date;
+
+        loop {
+            let day_params = PrayerQueryParams {
+                lat,
+                lng,
+                date: Some(current),
+                method: method.clone(),
+                timezone,
+                school,
+            };
+
+            let (times, _, _, _) = prayer_service::calculate_from_query(day_params, current)?;
+
+            data.push(RangeItem {
+                date: current.to_string(),
+                fajr: formatter::format_time(times.fajr, true),
+                sunrise: formatter::format_time(times.sunrise, true),
+                dhuhr: formatter::format_time(times.dhuhr, true),
+                asr: formatter::format_time(times.asr, true),
+                maghrib: formatter::format_time(times.maghrib, true),
+                isha: formatter::format_time(times.isha, true),
+            });
+
+            match current.succ_opt() {
+                Some(next) if next <= end_date => current = next,
+                _ => break,
+            }
+        }
+
+        Ok::<_, AppError>(RangeResponse {
+            status: "success".into(),
+            data,
+            request: RequestMeta {
+                date: format!("{start_date} to {end_date}"),
+                coordinates: (lat, lng),
+                method,
+                timezone,
+            },
+        })
+    })
+    .await
+    .map_err(|e| AppError::Calculation(format!("Range calculation failed: {e}")))??;
+
+    Ok(Json(response))
 }
 
 #[cfg(test)]
@@ -167,5 +195,40 @@ mod tests {
         let result = get_prayer_times_range(State(AppState {}), Query(params)).await;
 
         assert!(matches!(result, Err(AppError::BadRequest(_))));
+    }
+
+    #[tokio::test]
+    async fn rejects_nan_coordinates() {
+        let mut params = request("2026-12-01", "2026-12-01");
+        params.lat = f64::NAN;
+
+        let result = get_prayer_times_range(State(AppState {}), Query(params)).await;
+
+        assert!(matches!(result, Err(AppError::BadRequest(_))));
+    }
+
+    #[tokio::test]
+    async fn rejects_ranges_longer_than_the_limit() {
+        let result = get_prayer_times_range(
+            State(AppState {}),
+            Query(request("2025-01-01", "2026-12-31")),
+        )
+        .await;
+
+        assert!(matches!(result, Err(AppError::BadRequest(_))));
+    }
+
+    #[tokio::test]
+    async fn handles_the_maximum_date_without_looping_forever() {
+        let mut params = request("2026-12-01", "2026-12-01");
+        params.start_date = NaiveDate::MAX;
+        params.end_date = NaiveDate::MAX;
+
+        let response = get_prayer_times_range(State(AppState {}), Query(params))
+            .await
+            .unwrap()
+            .0;
+
+        assert_eq!(response.data.len(), 1);
     }
 }

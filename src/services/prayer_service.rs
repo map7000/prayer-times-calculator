@@ -12,15 +12,23 @@ pub fn calculate_from_query(
     params: PrayerQueryParams,
     requested_date: NaiveDate,
 ) -> Result<(prayer_times_calculator::Times, String, (f64, f64), f64), AppError> {
-    if params.lat < -90.0 || params.lat > 90.0 {
+    // `contains` (unlike `<`/`>`) rejects NaN as well as out-of-range values.
+    if !(-90.0..=90.0).contains(&params.lat) {
         return Err(AppError::BadRequest(
             "Latitude must be between -90 and 90".into(),
         ));
     }
-    if params.lng < -180.0 || params.lng > 180.0 {
+    if !(-180.0..=180.0).contains(&params.lng) {
         return Err(AppError::BadRequest(
             "Longitude must be between -180 and 180".into(),
         ));
+    }
+    if let Some(timezone) = params.timezone {
+        if !timezone.is_finite() || !(-12.0..=14.0).contains(&timezone) {
+            return Err(AppError::BadRequest(
+                "Timezone offset must be between -12 and 14 hours".into(),
+            ));
+        }
     }
 
     // Normalize method name and map it to the correct Params preset
@@ -149,5 +157,39 @@ mod tests {
     fn out_of_range_school_is_rejected() {
         let result = calculate_from_query(params("mwl", Some(2)), date());
         assert!(matches!(result, Err(AppError::BadRequest(_))));
+    }
+
+    #[test]
+    fn nan_coordinates_are_rejected() {
+        let mut nan_lat = params("mwl", None);
+        nan_lat.lat = f64::NAN;
+        assert!(matches!(
+            calculate_from_query(nan_lat, date()),
+            Err(AppError::BadRequest(_))
+        ));
+
+        let mut nan_lng = params("mwl", None);
+        nan_lng.lng = f64::NAN;
+        assert!(matches!(
+            calculate_from_query(nan_lng, date()),
+            Err(AppError::BadRequest(_))
+        ));
+    }
+
+    #[test]
+    fn out_of_range_timezone_is_rejected() {
+        let mut request = params("mwl", None);
+        request.timezone = Some(15.0);
+        assert!(matches!(
+            calculate_from_query(request, date()),
+            Err(AppError::BadRequest(_))
+        ));
+
+        let mut request = params("mwl", None);
+        request.timezone = Some(f64::NAN);
+        assert!(matches!(
+            calculate_from_query(request, date()),
+            Err(AppError::BadRequest(_))
+        ));
     }
 }

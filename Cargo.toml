@@ -27,3 +27,6 @@ world_magnetic_model = "1.2025"
 [lib]
 name = "prayer_times_calculator"
 path = "src/lib.rs"
+
+[dev-dependencies]
+tower = { version = "0.5", features = ["util"] }

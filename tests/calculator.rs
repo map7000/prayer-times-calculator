@@ -105,12 +105,10 @@ fn portugal_maghrib_and_isha_minutes_sum_to_eighty() {
     assert!((t.isha - t.sunset - 80.0 / 60.0).abs() < 1e-9);
 }
 
-/// The port derives imsak from `params.fajr`; every preset uses an angle for
-/// fajr, so imsak ends up identical to fajr here. This deviates from upstream
-/// PrayTimes (default imsak setting is '10 min', i.e. fajr-10) — it is the
-/// pinned behavior of this implementation.
+/// `Settings::default()` configures imsak as 10 minutes before fajr, matching
+/// upstream PrayTimes.
 #[test]
-fn imsak_equals_fajr_for_angle_fajr_methods() {
+fn imsak_defaults_to_ten_minutes_before_fajr() {
     let t = PrayerCalculator::calculate(&request(
         2026,
         6,
@@ -122,7 +120,7 @@ fn imsak_equals_fajr_for_angle_fajr_methods() {
         methods::makkah(),
     ))
     .unwrap();
-    assert!((t.imsak - t.fajr).abs() < 1e-9);
+    assert!((t.fajr - t.imsak - 10.0 / 60.0).abs() < 1e-9);
 }
 
 #[test]
