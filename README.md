@@ -51,16 +51,20 @@ src/
 | Endpoint | Description |
 | --- | --- |
 | `GET /health` | Service health check |
-| `GET /api/methods` | Available calculation methods |
-| `GET /api/prayer-times` | Prayer times for a date (`lat`, `lng`, `method`, `timezone`, `date`, `school`) |
-| `GET /api/prayer-times/range` | Prayer times over a date range (query params) |
-| `GET /api/qibla` | Qibla direction from coordinates |
+| `GET /api/v1/methods` | Available calculation methods |
+| `GET /api/v1/prayer-times` | Prayer times for a date (`lat`, `lng`, `method`, `timezone`, `date`, `school`) |
+| `GET /api/v1/prayer-times/range` | Prayer times over a date range (query params) |
+| `GET /api/v1/qibla` | Qibla direction from coordinates |
+
+All API routes are versioned under `/api/v1`; the previous unversioned `/api/*`
+paths return a JSON 404. `/health` stays unversioned so container and
+orchestrator probes do not need to track API versions.
 
 Any path that is not an API route is served from `STATIC_DIR` (default `static`),
 with `index.html` as the fallback. This lets the same service host the
 `prayer-times-web-ui` build without a separate web server.
 
-### `GET /api/qibla`
+### `GET /api/v1/qibla`
 
 Query parameters: `latitude` (-90..90, required), `longitude` (-180..180, required),
 `altitude_m` (height above the WGS-84 ellipsoid, optional, default 0),
@@ -68,7 +72,7 @@ Query parameters: `latitude` (-90..90, required), `longitude` (-180..180, requir
 must fall within the WMM validity window 2020-01-01 .. 2029-12-31).
 
 ```http
-GET /api/qibla?latitude=41.0082&longitude=28.9784&altitude_m=100&date=2026-10-19
+GET /api/v1/qibla?latitude=41.0082&longitude=28.9784&altitude_m=100&date=2026-10-19
 ```
 
 ```json

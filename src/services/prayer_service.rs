@@ -63,7 +63,7 @@ pub fn calculate_from_query(
         "moonsighting" => methods::moonsighting(),
         _ => {
             return Err(AppError::BadRequest(format!(
-                "Unknown calculation method: '{method_name}'. See /api/methods for the supported methods."
+                "Unknown calculation method: '{method_name}'. See /api/v1/methods for the supported methods."
             )))
         }
     };

@@ -1,5 +1,9 @@
 # Usage Guide
 ## API Endpoints
+
+All API routes are versioned under `/api/v1`. The health check is intentionally
+unversioned so probes keep working across API versions.
+
 ### 1. Health Check
 Check if the service is running:
 ```
@@ -16,7 +20,7 @@ Response
 ### 2. Get Available Methods
 List all supported calculation methods:
 ```
-curl http://localhost:3000/api/methods
+curl http://localhost:3000/api/v1/methods
 ``` 
 Response
 ```
@@ -40,7 +44,7 @@ Response
 }
 ```
 ### 3. Get Prayer Times (Single Date)
-Endpoint: GET /api/prayer-times
+Endpoint: GET /api/v1/prayer-times
 
 Query Parameters:
 
@@ -54,10 +58,10 @@ Query Parameters:
 Example Request:
 ```
 # Get prayer times for Mecca today
-curl "http://localhost:3000/api/prayer-times?lat=21.4225&lng=39.8262&method=makkah&timezone=3"
+curl "http://localhost:3000/api/v1/prayer-times?lat=21.4225&lng=39.8262&method=makkah&timezone=3"
 
 # Get prayer times for a specific date
-curl "http://localhost:3000/api/prayer-times?lat=40.7128&lng=-74.0060&date=2026-06-14&method=isna&timezone=-4"
+curl "http://localhost:3000/api/v1/prayer-times?lat=40.7128&lng=-74.0060&date=2026-06-14&method=isna&timezone=-4"
 ```
 Example Response:
 ```
@@ -83,7 +87,7 @@ Example Response:
 }
 ```
 ### 4. Get Prayer Times (Date Range)
-Endpoint: GET /api/prayer-times/range
+Endpoint: GET /api/v1/prayer-times/range
 
 Query Parameters:
 
@@ -97,7 +101,7 @@ Query Parameters:
 
 Example Request:
 ```
-curl "http://localhost:3000/api/prayer-times/range?lat=51.5074&lng=-0.1278&start_date=2026-06-14&end_date=2026-06-20&method=mwl&timezone=1"
+curl "http://localhost:3000/api/v1/prayer-times/range?lat=51.5074&lng=-0.1278&start_date=2026-06-14&end_date=2026-06-20&method=mwl&timezone=1"
 ```
 Example Response:
 ```

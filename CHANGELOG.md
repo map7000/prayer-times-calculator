@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A Moonsighting calculation preset, exposed through `/api/methods`.
+- A Moonsighting calculation preset, exposed through `/api/v1/methods`.
 - A `school` query parameter for Shafi and Hanafi Asr calculations on both the
   single-date and range endpoints.
 - Serving of a built web UI through `STATIC_DIR`, with the API as the SPA
@@ -19,6 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- All API routes now live under `/api/v1`; the previous unversioned `/api/*`
+  paths return a JSON 404. `/health` stays unversioned for probes.
 - Unknown calculation methods return 400 instead of silently falling back to
   MWL.
 - The service binds to `0.0.0.0` so it is reachable from other containers.

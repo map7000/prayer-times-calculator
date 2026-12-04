@@ -181,7 +181,7 @@ mod tests {
         for (name, _) in prayer_times_calculator::methods::ALL {
             assert!(
                 names.contains(name),
-                "method `{name}` is missing from /api/methods"
+                "method `{name}` is missing from /api/v1/methods"
             );
         }
         assert_eq!(json["default"], "mwl");

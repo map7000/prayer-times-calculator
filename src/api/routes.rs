@@ -10,13 +10,13 @@ use axum::{
 pub fn router() -> Router<AppState> {
     Router::new()
         .route("/health", get(health::health_check))
-        .route("/api/methods", get(methods::get_methods))
-        .route("/api/prayer-times", get(prayer_times::get_prayer_times))
+        .route("/api/v1/methods", get(methods::get_methods))
+        .route("/api/v1/prayer-times", get(prayer_times::get_prayer_times))
         .route(
-            "/api/prayer-times/range",
+            "/api/v1/prayer-times/range",
             axum::routing::get(range::get_prayer_times_range),
         )
-        .route("/api/qibla", get(qibla::get_qibla))
+        .route("/api/v1/qibla", get(qibla::get_qibla))
         // Unknown API paths must be JSON 404s; the SPA fallback in `main` only
         // applies to non-API paths.
         .route("/api/{*rest}", any(api_not_found))
@@ -51,5 +51,41 @@ mod tests {
             response.headers().get("content-type").unwrap(),
             "application/json"
         );
+    }
+
+    #[tokio::test]
+    async fn unversioned_api_paths_return_json_404() {
+        let response = router()
+            .with_state(AppState {})
+            .oneshot(
+                Request::builder()
+                    .uri("/api/methods")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::NOT_FOUND);
+        assert_eq!(
+            response.headers().get("content-type").unwrap(),
+            "application/json"
+        );
+    }
+
+    #[tokio::test]
+    async fn versioned_api_paths_are_served() {
+        let response = router()
+            .with_state(AppState {})
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/methods")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(response.status(), StatusCode::OK);
     }
 }
